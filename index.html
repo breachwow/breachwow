@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BreachWow | Redline Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --bg-dark: #0a0505;
+            --accent-red: #ef4444;
+            --accent-red-muted: #7f1d1d;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glass {
+            background: rgba(20, 10, 10, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.1);
+        }
+
+        .hidden-view { display: none !important; }
+
+        /* OSINT Tree Styles */
+        .tree-node {
+            transition: all 0.2s ease;
+        }
+        .tree-node:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+        .scanline {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(239, 68, 68, 0.2), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        .approved-animation {
+            animation: approveSuccess 0.5s ease-out forwards;
+        }
+
+        @keyframes approveSuccess {
+            0% { transform: scale(0.98); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 2px solid #331111;
+            border-top: 2px solid #ef4444;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0a0505; }
+        ::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 10px; }
+
+        .glitch-text:hover {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        #notification-toast {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(100px);
+        }
+        #notification-toast.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="selection:bg-red-500/30">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 border-b border-red-900/30 bg-[#0a0505]/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="showView('home')">
+                <div class="bg-red-600 p-1.5 rounded-lg shadow-lg shadow-red-600/20">
+                    <i class="fas fa-biohazard text-white text-sm"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tighter uppercase italic">Breach<span class="text-red-500">Wow</span></span>
+            </div>
+
+            <div id="nav-links" class="flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-zinc-500">
+                <button onclick="showView('home')" class="hover:text-white transition-colors">Home</button>
+                <button onclick="showDashboard()" class="hover:text-white transition-colors">OSINT Map</button>
+            </div>
+
+            <div id="nav-actions">
+                <button onclick="showDashboard()" class="bg-red-600 text-white hover:bg-red-700 px-6 py-2 rounded-full text-xs font-black uppercase transition-all flex items-center gap-2 italic">
+                    <i class="fas fa-radiation"></i> Access System
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view">
+            <div class="max-w-5xl mx-auto px-4 py-24 text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/5 border border-red-500/20 text-red-500 text-[10px] font-black mb-8 animate-pulse font-mono tracking-widest uppercase">
+                    <i class="fas fa-terminal"></i> Terminal Redline Active
+                </div>
+                <h1 class="text-6xl md:text-9xl font-black tracking-tighter mb-6 bg-gradient-to-b from-white via-white to-red-900 bg-clip-text text-transparent leading-none uppercase italic">
+                    ABSOLUTE <br> SURVEILLANCE.
+                </h1>
+                <p class="text-lg md:text-xl text-zinc-500 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
+                    The total-capture intelligence suite. Discord scrapers, metadata harvesters, and recursive breach mapping. Welcome to 2026.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="showDashboard()" class="w-full sm:w-auto bg-red-600 hover:bg-red-500 text-white px-12 py-5 rounded-2xl font-black text-lg transition-all transform hover:scale-105 shadow-xl shadow-red-600/30 uppercase italic tracking-tighter">
+                        Engage Framework <i class="fas fa-skull ml-2 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view hidden-view">
+            <div class="max-w-7xl mx-auto px-4 py-12 approved-animation">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-4">
+                    <div>
+                        <h2 class="text-4xl font-black uppercase italic tracking-tighter text-white">Redline OSINT Engine</h2>
+                        <p class="text-red-500 font-bold uppercase text-[10px] tracking-[0.3em]">Advanced Recursive Logic v3.14</p>
+                    </div>
+                    <div class="relative w-full md:w-96">
+                        <input type="text" id="tree-search" onkeyup="filterTree()" placeholder="Search nodes (e.g. Discord, Phone)..." class="w-full bg-red-900/10 border border-red-500/10 rounded-2xl py-3 px-12 text-sm font-mono focus:outline-none focus:border-red-500 text-white">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-red-900 text-sm"></i>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    
+                    <!-- Sidebar -->
+                    <div class="lg:col-span-1 space-y-4 h-fit sticky top-24">
+                        <div class="glass p-6 rounded-[2rem]">
+                            <h3 class="text-xs font-black uppercase tracking-widest text-red-500/50 mb-6 flex items-center gap-2">
+                                <i class="fas fa-microchip"></i> Framework Nodes
+                            </h3>
+                            <div id="tree-root" class="space-y-1">
+                                <!-- JS Injection -->
+                            </div>
+                        </div>
+
+                        <!-- AI ANALYST -->
+                        <div class="bg-red-600/5 border border-red-600/20 p-6 rounded-[2rem] relative overflow-hidden group">
+                            <h4 class="text-[10px] font-black uppercase text-red-500 mb-2">Neural Vector</h4>
+                            <p class="text-xs text-zinc-400 font-medium mb-4">Input target vector for rapid analysis.</p>
+                            <textarea id="ai-quick-input" class="w-full bg-black/40 border border-red-500/10 rounded-xl p-3 text-[10px] font-mono text-zinc-400 focus:outline-none mb-3" rows="3" placeholder="Paste ID/Email/Handle..."></textarea>
+                            <button onclick="askGemini()" id="ai-btn" class="w-full py-2 bg-red-600 text-white rounded-lg text-[9px] font-black uppercase italic flex items-center justify-center gap-2">
+                                <span>Run Heuristics</span>
+                                <div id="ai-loader" class="loader hidden"></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Panel -->
+                    <div class="lg:col-span-3 space-y-6">
+                        <div id="ai-response-panel" class="hidden-view p-8 bg-red-900 border border-red-500/20 rounded-[3rem] shadow-2xl shadow-red-600/10">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-xs font-black uppercase tracking-widest text-white italic">AI Strategy Map</h4>
+                                <button onclick="document.getElementById('ai-response-panel').classList.add('hidden-view')" class="text-white/50 hover:text-white"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div id="ai-text" class="text-sm text-red-100 text-mono leading-relaxed whitespace-pre-wrap italic"></div>
+                        </div>
+
+                        <div id="active-category-header" class="mb-2 px-2">
+                            <h2 class="text-2xl font-black uppercase italic tracking-tighter text-white" id="current-category-name">Awaiting Node Selection</h2>
+                            <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest" id="current-category-desc">Select a root node to expand investigation capabilities</p>
+                        </div>
+
+                        <div id="nodes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                        <div id="empty-state" class="flex flex-col items-center justify-center py-40 border-2 border-dashed border-red-900/10 rounded-[3rem]">
+                            <i class="fas fa-satellite-dish text-red-900/30 text-5xl mb-6"></i>
+                            <p class="text-red-900/50 font-black uppercase italic tracking-widest text-sm">System Idle - Scanning for target...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- UI Widgets -->
+    <div class="fixed bottom-6 left-6 z-50">
+        <div class="glass p-4 rounded-2xl border border-red-500/10 w-64">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[9px] font-black uppercase text-red-500">System Protocol</span>
+                <span class="text-[8px] font-mono text-red-900">V.2.6.0</span>
+            </div>
+            <div id="update-ticker" class="text-[10px] font-mono text-zinc-500 leading-tight h-10 overflow-hidden">
+                Initializing encrypted feed...
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="fixed bottom-6 right-6 z-[100] bg-red-600 text-white px-6 py-4 rounded-2xl font-black uppercase italic text-xs flex items-center gap-3 shadow-2xl shadow-red-600/40">
+        <i class="fas fa-shield-check"></i>
+        <span>System Access Granted</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-20 border-t border-red-900/20 py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-600">
+                &copy; 2026 BreachWow Intelligence. All Rights Reserved.
+            </div>
+            <div class="flex gap-8 text-[9px] font-black uppercase tracking-widest text-zinc-700">
+                <a href="javascript:void(0)" class="hover:text-red-500" onclick="showTOS()">Terms of Service</a>
+                <a href="javascript:void(0)" class="hover:text-red-500">Privacy Protocol</a>
+                <a href="javascript:void(0)" class="hover:text-red-500">Ethics Disclaimer</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOS Modal -->
+    <div id="tos-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/95 backdrop-blur-md hidden-view">
+        <div class="bg-zinc-900 border border-red-500/20 w-full max-w-2xl rounded-[3rem] p-12 relative overflow-hidden">
+            <div class="scanline"></div>
+            <h2 class="text-3xl font-black uppercase italic tracking-tighter mb-6 text-red-500">Terms of Service (v2026.04)</h2>
+            <div class="text-[11px] font-mono text-zinc-500 space-y-4 max-h-96 overflow-y-auto pr-4 mb-8">
+                <p>> By accessing the BreachWow terminal, you acknowledge that all intelligence gathered is for authorized recursive testing only.</p>
+                <p>> The use of Discord ID mapping and Phone triangulation must comply with local and interstellar data laws of 2026.</p>
+                <p>> We reserve the right to wipe your local cache if unauthorized neural links are detected.</p>
+                <p>> Liability for data leaks occurring during active decryption lies solely with the node operator.</p>
+                <p>> BreachWow is not responsible for the psychological effects of discovering your own digital footprint.</p>
+            </div>
+            <button id="accept-protocol-btn" class="w-full py-4 bg-red-600 hover:bg-red-500 text-white font-black uppercase italic rounded-2xl transition-all">I Accept Protocol</button>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; 
+        
+        const OSINT_DATA = [
+            {
+                id: 'social',
+                name: 'Social Scrapers',
+                icon: 'fa-users-viewfinder',
+                desc: 'Deep platform enumeration and handle mapping.',
+                tools: [
+                    { name: 'Sherlock Red', url: 'https://github.com/sherlock-project/sherlock', desc: 'Scan 500+ social networks for username existence.' },
+                    { name: 'Social-Searcher', url: 'https://www.social-searcher.com/', desc: 'Real-time monitoring across Twitter, IG, and Facebook.' },
+                    { name: 'Maigret', url: 'https://github.com/soxoj/maigret', desc: 'Recursive username profiling and digital footprinting.' }
+                ]
+            },
+            {
+                id: 'discord',
+                name: 'Discord Intel',
+                icon: 'fa-brands fa-discord',
+                desc: 'ID lookups, server history, and user scrapers.',
+                tools: [
+                    { name: 'DiscordID.info', url: 'https://discorder.tools/discord-id-lookup/', desc: 'Convert Snowflake IDs to account creation dates.' },
+                    { name: 'Discord.id', url: 'https://discord.id/', desc: 'Primary lookup node for Discord user metadata.' },
+                    { name: 'DiscordHistory', url: 'https://github.com/Discord-History', desc: 'Tooling for archived message searches and server logs.' }
+                ]
+            },
+            {
+                id: 'phone',
+                name: 'Phone & SMS',
+                icon: 'fa-mobile-screen-button',
+                desc: 'Carrier lookups and triangulation metadata.',
+                tools: [
+                    { name: 'Truecaller Web', url: 'https://www.truecaller.com/', desc: 'Global caller ID and spam reporting node.' },
+                    { name: 'PhoneInfoga', url: 'https://github.com/sundowndev/phoneinfoga', desc: 'Advanced scanner for international phone number intelligence.' },
+                    { name: 'Sync.me', url: 'https://sync.me/', desc: 'Social media to phone number mapping engine.' }
+                ]
+            },
+            {
+                id: 'emails',
+                name: 'Email Breaches',
+                icon: 'fa-envelope-circle-check',
+                desc: 'Verify pwnage and professional identity trails.',
+                tools: [
+                    { name: 'LeakCheck', url: 'https://leakcheck.io/', desc: 'Enterprise-grade search for credentials in private breaches.' },
+                    { name: 'DeHashed', url: 'https://dehashed.com/', desc: 'Massive database for leaked passwords and IP correlations.' },
+                    { name: 'EPIOS Google', url: 'https://epios.com/', desc: 'Reverse search Google accounts associated with emails.' }
+                ]
+            },
+            {
+                id: 'darkweb',
+                name: 'Dark Mesh',
+                icon: 'fa-eye-slash',
+                desc: 'Onion crawling and leak-site monitoring.',
+                tools: [
+                    { name: 'Torch', url: 'http://torchdeoksuoiot.onion/', desc: 'Classic onion-link search engine (Tor Required).' },
+                    { name: 'DarkSearch.io', url: 'https://darksearch.io/', desc: 'Clearnet gateway to indexed Tor network results.' }
+                ]
+            }
+        ];
+
+        const TIPS = [
+            "TIP: Discord IDs can reveal account creation time down to the millisecond.",
+            "ALERT: New breach detected in APAC sector. 4M records added.",
+            "STATUS: All nodes functioning at 98% efficiency.",
+            "HINT: Combine Hunter.io with Sherlock for enterprise targets.",
+            "UPDATE: Dark Mesh crawler updated to v9.1.",
+            "LOG: Recursive mapping session initiated by user root.",
+            "REMINDER: Clear your metadata before uploading to Redline."
+        ];
+
+        window.onload = function() {
+            showView('home');
+            initTree();
+            startUpdateTicker();
+            setupEventListeners();
+        };
+
+        function setupEventListeners() {
+            const acceptBtn = document.getElementById('accept-protocol-btn');
+            if (acceptBtn) {
+                acceptBtn.addEventListener('click', function() {
+                    // Hide TOS modal
+                    document.getElementById('tos-modal').classList.add('hidden-view');
+                    
+                    // Show Dashboard
+                    showView('dashboard');
+                    
+                    // Show success notification
+                    showNotification();
+                });
+            }
+        }
+
+        function showNotification() {
+            const toast = document.getElementById('notification-toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function startUpdateTicker() {
+            const el = document.getElementById('update-ticker');
+            setInterval(() => {
+                const tip = TIPS[Math.floor(Math.random() * TIPS.length)];
+                el.style.opacity = 0;
+                setTimeout(() => {
+                    el.innerText = tip;
+                    el.style.opacity = 1;
+                }, 500);
+            }, 6000);
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden-view'));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) {
+                target.classList.remove('hidden-view');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function initTree() {
+            const container = document.getElementById('tree-root');
+            container.innerHTML = OSINT_DATA.map(cat => `
+                <div class="tree-node border border-transparent p-3 rounded-xl cursor-pointer mb-1 flex items-center gap-3 group" onclick="loadNodes('${cat.id}')">
+                    <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-red-500/10 flex items-center justify-center group-hover:bg-red-600 transition-colors">
+                        <i class="fas ${cat.icon} text-xs text-red-900 group-hover:text-white"></i>
+                    </div>
+                    <span class="text-[11px] font-black uppercase tracking-widest text-zinc-500 group-hover:text-white">${cat.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function loadNodes(catId) {
+            const cat = OSINT_DATA.find(c => c.id === catId);
+            const container = document.getElementById('nodes-container');
+            const empty = document.getElementById('empty-state');
+            
+            document.getElementById('current-category-name').innerText = cat.name;
+            document.getElementById('current-category-desc').innerText = cat.desc;
+
+            empty.classList.add('hidden-view');
+            container.innerHTML = cat.tools.map(tool => `
+                <div class="bg-zinc-900 border border-red-900/10 p-8 rounded-[2.5rem] hover:border-red-500 transition-all group relative overflow-hidden">
+                    <h3 class="text-xl font-black italic uppercase tracking-tighter text-white mb-2 glitch-text">${tool.name}</h3>
+                    <p class="text-zinc-500 text-[10px] font-bold uppercase leading-relaxed mb-6">${tool.desc}</p>
+                    <a href="${tool.url}" target="_blank" class="inline-flex items-center gap-2 text-red-500 text-[9px] font-black uppercase tracking-[0.2em] group-hover:text-white transition-colors">
+                        Engage Node <i class="fas fa-satellite text-[8px]"></i>
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function filterTree() {
+            const query = document.getElementById('tree-search').value.toLowerCase();
+            const nodes = document.querySelectorAll('.tree-node');
+            nodes.forEach(node => {
+                const text = node.innerText.toLowerCase();
+                node.style.display = text.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function showTOS() { 
+            document.getElementById('tos-modal').classList.remove('hidden-view'); 
+        }
+
+        async function askGemini() {
+            const input = document.getElementById('ai-quick-input').value;
+            if (!input) return;
+
+            const btn = document.getElementById('ai-btn');
+            const loader = document.getElementById('ai-loader');
+            const panel = document.getElementById('ai-response-panel');
+            const textEl = document.getElementById('ai-text');
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+
+            const systemPrompt = "You are the Redline OSINT Analyst. Provide a technical investigation strategy. Suggest tools like Sherlock, DiscordID, or LeakCheck. Be clinical, cold, and professional. Max 3 sentences.";
+
+            try {
+                const result = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: input }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                const data = await result.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Protocol failure: Link severed.";
+                
+                panel.classList.remove('hidden-view');
+                textEl.innerText = text;
+                panel.scrollIntoView({ behavior: 'smooth' });
+            } catch (e) {
+                textEl.innerText = "Error: API Node unresponsive.";
+            } finally {
+                btn.disabled = false;
+                loader.classList.add('hidden');
+            }
+        }
+
+        function showDashboard() { 
+            // In a redline scenario, we show the TOS first before the dashboard
+            showTOS();
+        }
+    </script>
+</body>
+</html>
